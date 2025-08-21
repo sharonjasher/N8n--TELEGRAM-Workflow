@@ -1,0 +1,145 @@
+{
+  "name": "My telegram Workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ],
+      "id": "020e2357-3b50-473d-a9b1-d3b1ec582854",
+      "name": "Telegram Trigger",
+      "webhookId": "2c8af749-b930-467c-9f83-08e83796be2b",
+      "credentials": {
+        "telegramApi": {
+          "id": "IzVVl6v0oJjmMB6y",
+          "name": "JCSDIGITECH_AI"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Reply the user requested query: {{ $json.message.text }}",
+        "messages": {
+          "messageValues": [
+            {
+              "message": "You are a skilled personal assistant"
+            }
+          ]
+        },
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.7,
+      "position": [
+        208,
+        0
+      ],
+      "id": "fadd4670-6113-47b3-a0fa-19462e5a3f9b",
+      "name": "Basic LLM Chain"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4.1-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        144,
+        208
+      ],
+      "id": "344d469f-017b-46a3-8bda-8e2a13bed5e0",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "hydwdNMBlDL6WhSg",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "text": "={{ $json.text }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        560,
+        0
+      ],
+      "id": "2fa49ef1-ad9e-44aa-8635-bf0581061218",
+      "name": "Send a text message",
+      "webhookId": "cb0f8fab-7227-4d51-8106-73223233f926",
+      "credentials": {
+        "telegramApi": {
+          "id": "IzVVl6v0oJjmMB6y",
+          "name": "JCSDIGITECH_AI"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "1f7e84a8-bea0-44c2-a54c-d465efca63ca",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "190fb5071ca3fe86f93b972bc98e47e4fd0322cb80f0739d20c765c8fdaaa2d2"
+  },
+  "id": "Nrx0HXRLKHHBvsqm",
+  "tags": []
+}
